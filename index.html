@@ -286,7 +286,7 @@ const IC={web:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="
  key:'<svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></svg>',
  mac:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H4zM8 19h8"/></svg>'};
 function icon(u){return u.includes('127.0.0.1')?IC.mac:u.includes('token')?IC.key:u.includes('github.com')?IC.git:IC.web}
-function stat(l){if(l.ok===true)return'<span class="st2 ok">فعال</span>';if(l.ok===null)return'<span class="st2 wait">در حال بررسی</span>';return l.u.includes('127.0.0.1')?'<span class="st2 wait">خاموش</span>':'<span class="st2 no">'+(l.ok===404?'هنوز ساخته نشده':'در دسترس نیست')+'</span>'}
+function stat(l){if(l.priv)return'<span class="st2 wait">خصوصی</span>';if(l.ok===true)return'<span class="st2 ok">فعال</span>';if(l.ok===null)return'<span class="st2 wait">در حال بررسی</span>';return l.u.includes('127.0.0.1')?'<span class="st2 wait">خاموش</span>':'<span class="st2 no">'+(l.ok===404?'هنوز ساخته نشده':'در دسترس نیست')+'</span>'}
 function pinfo(d){const p=d.projects.find(x=>x.name===d.focus)||d.projects[0];if(!p||!p.info)return'<div class="empty glass">اطلاعاتی برای این پروژه ثبت نشده.</div>';const i=p.info;
   return `<article class="info glass"><div class="eyebrow">پروژه‌ی باز</div><h2>${esc(p.title)}</h2>
    <dl class="facts"><div><dt>کارفرما</dt><dd>${esc(i.client)}</dd></div><div><dt>کاربرها</dt><dd>${esc(i.users)}</dd></div>
