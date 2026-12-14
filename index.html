@@ -175,6 +175,15 @@ summary:focus-visible,.ag:focus-visible{outline:2px solid var(--accent);outline-
 .gate b{font-size:19px}.gate p,.gate small{color:var(--mute);font-size:14px;line-height:1.8;margin:0}.gate a{color:var(--accent);font-size:15px;padding:6px 0}
 .gate input{font:inherit;font-size:16px;padding:12px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--card2);color:var(--text)}
 .gate button{font:inherit;font-size:16px;font-weight:700;padding:12px;border:0;border-radius:var(--r-sm);background:var(--accent);color:#1a1408;min-height:48px}
+.rep{margin:12px 0 4px;padding:12px 14px;border-radius:var(--r-md);background:var(--card2);border:1px solid var(--line)}
+.rep .rh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.rep .rh b{color:var(--accent);font-size:15px}.rep .rh small{color:var(--mute);font-size:12px}
+.rep ul{margin:0;padding:0 18px 0 0;font-size:14px;line-height:1.85}.rep li::marker{color:var(--accent)}
+.rep .rn{margin:8px 0 0;font-size:14px;color:var(--text);border-top:1px solid var(--line);padding-top:8px}
+.rf{margin-inline-start:auto;margin-inline-end:10px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--accent);padding:5px;cursor:pointer;display:grid;place-items:center;flex:none}
+.rf:active{transform:scale(.94)}.rf .hm,.ptr .hm{width:100%;height:100%;display:block}
+.spin .hm{animation:hmspin 1s linear infinite}@keyframes hmspin{to{transform:rotate(360deg)}}
+.ptr{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;width:52px;height:52px;margin-left:-26px;z-index:40;color:var(--accent);background:var(--card);border:1px solid var(--line);border-radius:50%;padding:5px;box-shadow:0 8px 24px rgba(0,0,0,.45);transform:translateY(-90px);opacity:0;pointer-events:none}
+.ptr.go{transition:transform .25s var(--ease),opacity .25s}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:520px){.wrap{padding:calc(16px + env(safe-area-inset-top)) 12px 40px}.hero{padding:18px}.grid{grid-template-columns:1fr}.gauge{margin:0 auto}.kpi b{font-size:26px}}
@@ -192,7 +201,7 @@ summary:focus-visible,.ag:focus-visible{outline:2px solid var(--accent);outline-
  <a href="#usage" data-s="usage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10h3v10zm6.5 0V4h3v16zM17 20v-7h3v7z"/></svg><span>مصرف</span></a>
 </nav>
 <div class="wrap">
- <header><h1 id="ttl">نمای کلی</h1><div class="live" id="live" role="status" aria-live="polite"><i></i><span id="clock">در حال اتصال…</span></div></header>
+ <header><h1 id="ttl">نمای کلی</h1><button class="rf" id="rf" aria-label="تازه کردن"><svg class="hm" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="hmP" d="M100 100m-77 0a77 77 0 1 1 154 0a77 77 0 1 1-154 0"/></defs><g fill="none" stroke="currentColor"><circle cx="100" cy="100" r="96" stroke-width="3"/><circle cx="100" cy="100" r="91" stroke-width="1.4"/><circle cx="100" cy="100" r="62" stroke-width="3"/><circle cx="100" cy="100" r="57" stroke-width="1.4" stroke-dasharray="2 5"/></g><text direction="ltr" fill="currentColor" font-family="Georgia,serif" font-size="15" font-weight="700" letter-spacing="2" dy="5"><textPath href="#hmP" textLength="470" lengthAdjust="spacing">LEON GOLD · TEHRAN · ASSAY 750 · LABS ·</textPath></text><text x="100" y="118" text-anchor="middle" fill="currentColor" font-family="Vazirmatn,sans-serif" font-weight="800" font-size="46">۷۵۰</text></svg></button><div class="live" id="live" role="status" aria-live="polite"><i></i><span id="clock">در حال اتصال…</span></div></header>
  <section class="sec" id="s-overview">
   <div class="kpis" id="kpis" aria-label="خلاصه"></div>
   <div id="projects"></div>
@@ -210,6 +219,7 @@ summary:focus-visible,.ag:focus-visible{outline:2px solid var(--accent);outline-
  </section>
  <section class="sec" id="s-photos"><h3 id="gh">عکس‌های پروژه‌ی باز</h3><div class="gallery" id="gallery"></div></section>
 </div>
+<div class="ptr" id="ptr" aria-hidden="true"><svg class="hm" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="hmP2" d="M100 100m-77 0a77 77 0 1 1 154 0a77 77 0 1 1-154 0"/></defs><g fill="none" stroke="currentColor"><circle cx="100" cy="100" r="96" stroke-width="3"/><circle cx="100" cy="100" r="91" stroke-width="1.4"/><circle cx="100" cy="100" r="62" stroke-width="3"/><circle cx="100" cy="100" r="57" stroke-width="1.4" stroke-dasharray="2 5"/></g><text direction="ltr" fill="currentColor" font-family="Georgia,serif" font-size="15" font-weight="700" letter-spacing="2" dy="5"><textPath href="#hmP2" textLength="470" lengthAdjust="spacing">LEON GOLD · TEHRAN · ASSAY 750 · LABS ·</textPath></text><text x="100" y="118" text-anchor="middle" fill="currentColor" font-family="Vazirmatn,sans-serif" font-weight="800" font-size="46">۷۵۰</text></svg></div>
 <div class="dv" id="dv" role="dialog" aria-modal="true" aria-labelledby="dvt"><div class="box glass"><header><b id="dvt"></b><button id="dvx">بستن</button></header><pre id="dvb" dir="auto"></pre></div></div>
 <div class="gate" id="gate"><form class="glass" id="gform"><b>ورود به لبز روی گوشی</b>
  <p id="gmsg">یک بار یک توکن «فقط خواندنی» GitHub لازمه. توی GitHub یک توکن fine-grained بساز، مخزن <span dir="ltr">labs-data</span> رو انتخاب کن و دسترسی Contents رو «Read-only» بذار.</p>
@@ -235,10 +245,14 @@ function proj(p){
     <div class="n">${fa(p.done)} از ${fa(t)} کار این مرحله انجام شده${nxt?' · بعدی: '+esc(nxt.fa||nxt.s):''}</div></div></div>
    ${p.phases.length?`<div class="phases">${p.phases.map((x,i)=>`<div class="ph ${i===pi?'on':i<pi?'ok':''}">${i<pi?'✓ ':''}${esc(x[1])}</div>`).join('')}</div>`:''}
    <ol class="steps">${p.tasks.map((x,i)=>`<li class="st ${x.done?'d':i===ci?'c':''}"><i aria-hidden="true">${x.done?'✓':fa(i+1)}</i><span>${esc(x.fa||x.s)}${x.done?'<span class="sr" hidden> (انجام شد)</span>':''}</span></li>`).join('')}</ol></article>`}
+function repHtml(r,now){if(!r)return'';const L=r.text.split('\n').map(x=>x.trim()).filter(Boolean);
+  const items=L.filter(x=>/^[-•*]/.test(x)).map(x=>x.replace(/^[-•*]\s*/,'').replace(/\*\*/g,'')),cur=L.find(x=>x.startsWith('الان'));
+  return `<div class="rep"><div class="rh"><b>گزارش کار امروز</b><small>${fa(r.steps)} قدم · ${ago(r.at,now)}</small></div><ul>${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${cur?`<p class="rn">${esc(cur.replace(/\*\*/g,''))}</p>`:''}</div>`}
 function tab(t,now){
   const subs=t.subs||[];
   return `<article class="tab glass ${t.status}"><div class="top"><div class="who"><div class="av" aria-hidden="true">${esc(tabName(t.name).replace('تب ','').slice(0,2))}</div><div><div class="nm">${esc(tabName(t.name))}</div><span class="role">${esc(t.role||t.cwd)}</span></div></div><span class="pill">${t.status==='busy'?'در حال کار':'بیکار'}</span></div>
   <p class="sum ${t.summary?'':'wait'}">${t.summary?esc(t.summary):(t.status==='busy'?'در حال خلاصه کردن کارش…':'کاری در جریان نیست.')}</p>
+  ${repHtml(t.report,now)}
   ${subs.length?`<div class="subs">${subs.slice(0,5).map(x=>`<div class="sub ${x.running?'r':''}"><b>${esc(AG[x.type]||x.type)}<span class="d" dir="auto">${esc(x.desc||'')}</span></b><small>${x.running?'● در حال کار':'تمام شد · '+ago(x.last,now)}</small></div>`).join('')}</div>`:''}
   ${t.pics&&t.pics.length?`<div class="thumbs">${t.pics.map(p=>`<button data-src="${esc(src(p.p))}" data-cap="${esc(p.cap)}" aria-label="بزرگ کردن عکس: ${esc(p.cap||'عکس')}"><img loading="lazy" src="${esc(src(p.p))}" alt=""></button>`).join('')}</div>`:''}
   <div class="meta" style="margin-top:12px"><span class="chip">آخرین فعالیت: ${ago(t.last,now)}</span><span class="chip">${fa(t.tools1h||0)} قدم در ساعت گذشته</span></div>
@@ -264,7 +278,12 @@ function usageView(u){if(!u)return;const key=JSON.stringify(u);if(key===lastU)re
   const rows=(arr,nm)=>{const m=Math.max(1,...arr.map(x=>x.o));return arr.length?arr.map(x=>`<div class="urow"><b dir="auto">${esc(nm(x))}</b><span>${tok(x.o)}</span><div class="bar"><i style="width:${x.o*100/m}%"></i></div></div>`).join(''):'<div class="hint">هنوز داده‌ای نیست.</div>'};
   document.getElementById('utabs').innerHTML=rows(u.tabs,x=>tabName(x.name)+(x.live?'':' (بسته)'));
   document.getElementById('umodels').innerHTML=rows(u.models,x=>x.name||'نامشخص')}
-const src=p=>'/img?p='+encodeURIComponent(p);
+const IMGC=new Map();let reT=0;
+function src(p){if(!REMOTE)return'/img?p='+encodeURIComponent(p);
+  if(IMGC.has(p))return IMGC.get(p);IMGC.set(p,'');
+  fetch('https://api.github.com/repos/LEON-Gold/labs-data/contents/'+p+'?ref=live',{headers:{Authorization:'Bearer '+localStorage.getItem('labsTok'),Accept:'application/vnd.github.raw'}})
+   .then(r=>r.ok?r.blob():null).then(b=>{if(!b)return;IMGC.set(p,URL.createObjectURL(b));clearTimeout(reT);reT=setTimeout(()=>{lastPics='';lastP='';lastInfo='';load()},400)}).catch(()=>{});
+  return''}
 let lastPics='';
 function gallery(d){if(d.focus)document.getElementById('gh').textContent='عکس‌های پروژه‌ی باز: '+(d.projects.find(p=>p.name===d.focus)?.title||d.focus);const key=d.pics.map(p=>p.p+p.t).join('|');if(key===lastPics)return;lastPics=key;
   document.getElementById('gallery').innerHTML=d.pics.length?d.pics.map(p=>`<figure class="glass"><button data-src="${esc(src(p.p))}" data-cap="${esc(p.cap)}" aria-label="بزرگ کردن عکس: ${esc(p.cap||'عکس')}"><img loading="lazy" src="${esc(src(p.p))}" alt="${esc(p.cap)}"></button><figcaption><b>${esc(tabName(p.tab))}</b> · ${ago(p.t,d.now)}${p.cap?' · '+esc(p.cap):''}</figcaption></figure>`).join(''):'<div class="empty glass">هنوز عکسی برای این پروژه فرستاده نشده.</div>'}
@@ -363,6 +382,17 @@ async function load(){
   }catch(e){document.getElementById('live').classList.add('off');document.getElementById('clock').textContent='اتصال قطع است'}
 }
 load();setInterval(load,REMOTE?30000:4000);
+// refresh: header button + pull-to-refresh with the Leon hallmark
+async function refresh(){const rf=document.getElementById('rf'),pt=document.getElementById('ptr');if(rf.classList.contains('spin'))return;
+  rf.classList.add('spin');pt.classList.add('spin');const t0=Date.now();
+  try{await load()}finally{setTimeout(()=>{rf.classList.remove('spin');pt.classList.remove('spin');pt.classList.add('go');pt.style.transform='';pt.style.opacity=''},Math.max(0,700-(Date.now()-t0)))}}
+document.getElementById('rf').addEventListener('click',refresh);
+{let y0=null,dy=0;const pt=document.getElementById('ptr');
+ addEventListener('touchstart',e=>{if(scrollY<=0&&!document.querySelector('.lb.on,.dv.on,.gate.on')){y0=e.touches[0].clientY;dy=0;pt.classList.remove('go')}},{passive:true});
+ addEventListener('touchmove',e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);const d=Math.min(dy*.5,90);
+   pt.style.transform=`translateY(${d-90}px) rotate(${dy*2}deg)`;pt.style.opacity=Math.min(1,dy/70)},{passive:true});
+ addEventListener('touchend',()=>{if(y0===null)return;y0=null;pt.classList.add('go');
+   if(dy>120){pt.style.transform='translateY(0)';pt.style.opacity='1';refresh()}else{pt.style.transform='';pt.style.opacity=''}});}
 </script>
 </body>
 </html>
