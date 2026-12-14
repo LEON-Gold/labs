@@ -180,7 +180,7 @@ summary:focus-visible,.ag:focus-visible{outline:2px solid var(--accent);outline-
 .rep ul{margin:0;padding:0 18px 0 0;font-size:14px;line-height:1.85}.rep li::marker{color:var(--accent)}
 .rep .rn{margin:8px 0 0;font-size:14px;color:var(--text);border-top:1px solid var(--line);padding-top:8px}
 .rf{margin-inline-start:auto;margin-inline-end:10px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--accent);padding:5px;cursor:pointer;display:grid;place-items:center;flex:none}
-.rf:active{transform:scale(.94)}.rf .hm,.ptr .hm{width:100%;height:100%;display:block}
+.rf:active{transform:scale(.94)}.rf,.ptr{overflow:hidden}.rf .hm,.ptr .hm{height:34px;width:34px;display:block;object-fit:contain}.ptr{display:grid;place-items:center}
 .spin .hm{animation:hmspin 1s linear infinite}@keyframes hmspin{to{transform:rotate(360deg)}}
 .ptr{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;width:52px;height:52px;margin-left:-26px;z-index:40;color:var(--accent);background:var(--card);border:1px solid var(--line);border-radius:50%;padding:5px;box-shadow:0 8px 24px rgba(0,0,0,.45);transform:translateY(-90px);opacity:0;pointer-events:none}
 .ptr.go{transition:transform .25s var(--ease),opacity .25s}
@@ -221,7 +221,7 @@ summary:focus-visible,.ag:focus-visible{outline:2px solid var(--accent);outline-
  <a href="#usage" data-s="usage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10h3v10zm6.5 0V4h3v16zM17 20v-7h3v7z"/></svg><span>مصرف</span></a>
 </nav>
 <div class="wrap">
- <header><h1 id="ttl">نمای کلی</h1><button class="rf" id="rf" aria-label="تازه کردن"><svg class="hm" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="hmP" d="M100 100m-77 0a77 77 0 1 1 154 0a77 77 0 1 1-154 0"/></defs><g fill="none" stroke="currentColor"><circle cx="100" cy="100" r="96" stroke-width="3"/><circle cx="100" cy="100" r="91" stroke-width="1.4"/><circle cx="100" cy="100" r="62" stroke-width="3"/><circle cx="100" cy="100" r="57" stroke-width="1.4" stroke-dasharray="2 5"/></g><text direction="ltr" fill="currentColor" font-family="Georgia,serif" font-size="15" font-weight="700" letter-spacing="2" dy="5"><textPath href="#hmP" textLength="470" lengthAdjust="spacing">LEON GOLD · TEHRAN · ASSAY 750 · LABS ·</textPath></text><text x="100" y="118" text-anchor="middle" fill="currentColor" font-family="Vazirmatn,sans-serif" font-weight="800" font-size="46">۷۵۰</text></svg></button><div class="live" id="live" role="status" aria-live="polite"><i></i><span id="clock">در حال اتصال…</span></div></header>
+ <header><h1 id="ttl">نمای کلی</h1><button class="rf" id="rf" aria-label="تازه کردن"><img class="hm" src="leaf.png" alt=""></button><div class="live" id="live" role="status" aria-live="polite"><i></i><span id="clock">در حال اتصال…</span></div></header>
  <section class="sec" id="s-overview">
   <div class="kpis" id="kpis" aria-label="خلاصه"></div>
   <div id="chats"></div>
@@ -240,7 +240,7 @@ summary:focus-visible,.ag:focus-visible{outline:2px solid var(--accent);outline-
  </section>
  <section class="sec" id="s-photos"><h3 id="gh">عکس‌های پروژه‌ی باز</h3><div class="gallery" id="gallery"></div></section>
 </div>
-<div class="ptr" id="ptr" aria-hidden="true"><svg class="hm" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="hmP2" d="M100 100m-77 0a77 77 0 1 1 154 0a77 77 0 1 1-154 0"/></defs><g fill="none" stroke="currentColor"><circle cx="100" cy="100" r="96" stroke-width="3"/><circle cx="100" cy="100" r="91" stroke-width="1.4"/><circle cx="100" cy="100" r="62" stroke-width="3"/><circle cx="100" cy="100" r="57" stroke-width="1.4" stroke-dasharray="2 5"/></g><text direction="ltr" fill="currentColor" font-family="Georgia,serif" font-size="15" font-weight="700" letter-spacing="2" dy="5"><textPath href="#hmP2" textLength="470" lengthAdjust="spacing">LEON GOLD · TEHRAN · ASSAY 750 · LABS ·</textPath></text><text x="100" y="118" text-anchor="middle" fill="currentColor" font-family="Vazirmatn,sans-serif" font-weight="800" font-size="46">۷۵۰</text></svg></div>
+<div class="ptr" id="ptr" aria-hidden="true"><img class="hm" src="leaf.png" alt=""></div>
 <div class="dv" id="dv" role="dialog" aria-modal="true" aria-labelledby="dvt"><div class="box glass"><header><b id="dvt"></b><button id="dvx">بستن</button></header><pre id="dvb" dir="auto"></pre></div></div>
 <div class="gate" id="gate"><form class="glass" id="gform"><b>ورود به لبز روی گوشی</b>
  <p id="gmsg">یک بار یک توکن «فقط خواندنی» GitHub لازمه. توی GitHub یک توکن fine-grained بساز، مخزن <span dir="ltr">labs-data</span> رو انتخاب کن و دسترسی Contents رو «Read-only» بذار.</p>
@@ -411,7 +411,7 @@ function renderP(d){const id=(location.hash||'').slice(3);const p=d.all.find(x=>
   <h3 style="margin-top:28px">مستندات</h3>${p.docs.length?`<div class="docs">${p.docs.map(f=>`<button data-doc="${esc(f)}" data-id="${esc(p.id)}">${esc(f.replace('.md',''))}</button>`).join('')}</div>`:'<div class="empty glass">سندی پیدا نشد.</div>'}`;
   if(html!==lastP){el.innerHTML=html;lastP=html}
   document.getElementById('ttl').textContent=p.title}
-const PAGE_VER=5;
+const PAGE_VER=6;
 const REMOTE=!['127.0.0.1','localhost'].includes(location.hostname);
 const DATA='https://api.github.com/repos/LEON-Gold/labs-data/contents/api.json?ref=live';
 function askToken(msg){const g=document.getElementById('gate');g.classList.add('on');if(msg)document.getElementById('gmsg').textContent=msg}
