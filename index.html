@@ -193,6 +193,17 @@ summary:focus-visible,.ag:focus-visible{outline:2px solid var(--accent);outline-
 .rc.boss{border-inline-start-color:var(--mute)}.rc .rh{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}.rc .rh b{font-size:14px;color:var(--accent)}.rc.boss .rh b{color:var(--mute)}
 .rc .rh small{color:var(--mute);font-size:12px;white-space:nowrap}.rc ul{margin:0;padding:0 18px 0 0;font-size:14px;line-height:1.85}.rc .wait{color:var(--mute);font-size:13px;margin:0}
 .rc details summary{font-size:12px;color:var(--mute);cursor:pointer;margin-top:6px}.rc pre{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:6px 0 0;max-height:240px;overflow:auto}
+.chat{border-radius:var(--r-lg);padding:16px 18px;margin-bottom:16px}.chat h3{margin:0 0 12px;font-size:16px}
+.thread{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow-y:auto;padding:2px}
+.msg{max-width:88%;padding:10px 12px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}
+.msg.me{align-self:flex-start;border-color:var(--accent);background:rgba(212,175,106,.1)}.msg.lc{align-self:flex-end}
+.msg .mh{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}.msg .mh b{font-size:13px;color:var(--accent)}.msg.lc .mh b{color:var(--text)}
+.msg .mh small{font-size:11px;color:var(--mute);white-space:nowrap}.msg p{margin:0;font-size:15px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.ap{display:flex;gap:8px;margin-top:10px}.ap button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:700;cursor:pointer;background:var(--card);color:var(--text)}
+.ap button[data-ap=ok]{background:var(--accent);color:#1a1408;border-color:var(--accent)}.apd{margin-top:8px;font-size:12px;color:var(--mute)}
+.wait2{margin:2px 0 0;font-size:13px}
+.cf{display:flex;gap:8px;margin-top:12px;align-items:flex-end}.cf textarea{flex:1;font:inherit;font-size:16px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--text);resize:vertical;min-height:48px}
+.cf button{min-height:48px;padding:0 18px;border:0;border-radius:14px;background:var(--accent);color:#1a1408;font:inherit;font-weight:700;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:520px){.wrap{padding:calc(16px + env(safe-area-inset-top)) 12px 40px}.hero{padding:18px}.grid{grid-template-columns:1fr}.gauge{margin:0 auto}.kpi b{font-size:26px}}
@@ -213,6 +224,7 @@ summary:focus-visible,.ag:focus-visible{outline:2px solid var(--accent);outline-
  <header><h1 id="ttl">نمای کلی</h1><button class="rf" id="rf" aria-label="تازه کردن"><svg class="hm" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="hmP" d="M100 100m-77 0a77 77 0 1 1 154 0a77 77 0 1 1-154 0"/></defs><g fill="none" stroke="currentColor"><circle cx="100" cy="100" r="96" stroke-width="3"/><circle cx="100" cy="100" r="91" stroke-width="1.4"/><circle cx="100" cy="100" r="62" stroke-width="3"/><circle cx="100" cy="100" r="57" stroke-width="1.4" stroke-dasharray="2 5"/></g><text direction="ltr" fill="currentColor" font-family="Georgia,serif" font-size="15" font-weight="700" letter-spacing="2" dy="5"><textPath href="#hmP" textLength="470" lengthAdjust="spacing">LEON GOLD · TEHRAN · ASSAY 750 · LABS ·</textPath></text><text x="100" y="118" text-anchor="middle" fill="currentColor" font-family="Vazirmatn,sans-serif" font-weight="800" font-size="46">۷۵۰</text></svg></button><div class="live" id="live" role="status" aria-live="polite"><i></i><span id="clock">در حال اتصال…</span></div></header>
  <section class="sec" id="s-overview">
   <div class="kpis" id="kpis" aria-label="خلاصه"></div>
+  <div id="chats"></div>
   <div id="projects"></div>
  </section>
  <section class="sec" id="s-projects"><div class="plist" id="plist"></div></section>
@@ -244,6 +256,32 @@ const tabName=n=>/^\d+$/.test(n)?'تب '+fa(n):n;
 function ago(t,now){if(!t)return'—';const s=Math.max(0,(now-t)/1000|0);if(s<60)return'همین الان';if(s<3600)return fa(s/60|0)+' دقیقه پیش';if(s<86400)return fa(s/3600|0)+' ساعت پیش';return fa(s/86400|0)+' روز پیش'}
 function gauge(pc){const L=219.9, off=L*(1-pc/100);
   return `<div class="gauge" role="img" aria-label="${fa(pc)} درصد کارهای این مرحله انجام شده"><svg viewBox="0 0 160 92" aria-hidden="true"><path class="tr" d="M10 82 A70 70 0 0 1 150 82"/><path class="fg" d="M10 82 A70 70 0 0 1 150 82" style="stroke-dasharray:${L};stroke-dashoffset:${off}"/></svg><b>${fa(pc)}٪</b><small>پیشرفت مرحله</small></div>`}
+// messages to LEON CODER, one box per active project; the input is built once so typing survives refreshes
+const pend=[];
+function bubble(m,all,now){const me=m.from==='owner';const answered=m.ask&&all.some(x=>x.re===m.id&&x.from==='owner');
+  return `<div class="msg ${me?'me':'lc'}"><div class="mh"><b>${me?'تو':'LEON CODER'}</b><small>${m.pending?'در حال فرستادن…':ago(m.t,now)}${m.via==='phone'?' · از گوشی':''}</small></div><p dir="auto">${esc(m.text)}</p>
+   ${m.ask&&!answered?`<div class="ap"><button data-ap="ok" data-re="${esc(m.id)}" data-pj="${esc(m.project)}">تایید</button><button data-ap="no" data-re="${esc(m.id)}" data-pj="${esc(m.project)}">رد</button></div>`:m.ask?'<div class="apd">جواب داده شد</div>':''}</div>`}
+function chats(d){const box=document.getElementById('chats');const act=d.all.filter(p=>p.status==='باز'||p.status==='فعال');
+  const ids=act.map(p=>p.id).join(',');if(box.dataset.ids!==ids){box.dataset.ids=ids;
+   box.innerHTML=act.map(p=>`<section class="chat glass" data-pj="${esc(p.id)}"><h3>پیام به LEON CODER · ${esc(p.title)}</h3><div class="thread"></div>
+    <form class="cf" data-pj="${esc(p.id)}"><textarea rows="2" dir="auto" placeholder="پیامت درباره‌ی این پروژه…" aria-label="پیام درباره‌ی ${esc(p.title)}"></textarea><button>فرستادن</button></form></section>`).join('')}
+  const all=(d.chat||[]).concat(pend.filter(x=>!(d.chat||[]).some(y=>y.id===x.id)));
+  for(const sec of box.querySelectorAll('.chat')){const pj=sec.dataset.pj;const th=sec.querySelector('.thread');
+   const list=all.filter(m=>m.project===pj).slice(-12);
+   const last=list.length?list[list.length-1]:null;const wait=last&&last.from==='owner';
+   const html=(list.length?list.map(m=>bubble(m,all,d.now)).join(''):'<p class="hint" style="margin:0">هنوز پیامی نیست. هر چی بنویسی مستقیم به LEON CODER می‌رسه.</p>')+(wait?'<p class="hint wait2">منتظر جواب LEON CODER…</p>':'');
+   if(th.dataset.h!==html){th.dataset.h=html;th.innerHTML=html;th.scrollTop=th.scrollHeight}}}
+async function sendMsg(project,text,re){const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);const m={id,t:Date.now(),from:'owner',project,text,re,pending:true};pend.push(m);if(lastData)chats(lastData);
+  try{let ok;
+   if(!REMOTE)ok=(await fetch('/api/msg',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(m)})).ok;
+   else{const b=new TextEncoder().encode(JSON.stringify({id,t:m.t,project,text,re}));let bin='';b.forEach(x=>bin+=String.fromCharCode(x));
+    const r=await fetch('https://api.github.com/repos/LEON-Gold/labs-data/contents/inbox/'+id+'.json',{method:'PUT',headers:{Authorization:'Bearer '+localStorage.getItem('labsTok'),Accept:'application/vnd.github+json'},body:JSON.stringify({message:'msg',content:btoa(bin),branch:'main'})});
+    ok=r.ok;if(r.status===403||r.status===404){alert('توکن گوشی فقط اجازه‌ی خواندن داره. در GitHub دسترسی Contents رو روی «Read and write» بذار، یا یک توکن تازه بساز و دوباره وارد شو.')}}
+   if(!ok)throw 0;m.pending=false;m.sent=true}catch{pend.splice(pend.indexOf(m),1);alert('پیام نرفت؛ دوباره امتحان کن.')}
+  if(lastData)chats(lastData);setTimeout(load,800)}
+document.addEventListener('submit',e=>{const f=e.target.closest('.cf');if(!f)return;e.preventDefault();const ta=f.querySelector('textarea');const v=ta.value.trim();if(!v)return;ta.value='';sendMsg(f.dataset.pj,v)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&e.target.matches('.cf textarea')){e.preventDefault();e.target.form.requestSubmit()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-ap]');if(!b)return;b.parentNode.querySelectorAll('button').forEach(x=>x.disabled=true);sendMsg(b.dataset.pj,b.dataset.ap==='ok'?'تایید ✓':'رد ✗',b.dataset.re)});
 function proj(p){
   const t=p.done+p.open,pc=t?Math.round(p.done*100/t):0;
   const ci=p.tasks.findIndex(x=>!x.done),cur=ci>=0?p.tasks[ci]:null,nxt=ci>=0?p.tasks[ci+1]:null;
@@ -269,7 +307,7 @@ function tab(t,now){
 function kpis(d){
   const busy=d.tabs.filter(t=>t.status==='busy').length, steps=d.tabs.reduce((a,t)=>a+(t.tools1h||0),0);
   const run=d.tabs.reduce((a,t)=>a+(t.subs||[]).filter(x=>x.running).length,0);
-  const p=d.projects[0], pc=p&&(p.done+p.open)?Math.round(p.done*100/(p.done+p.open)):0;
+  const p=d.projects.find(x=>x.name===d.focus)||d.projects[0], pc=p&&(p.done+p.open)?Math.round(p.done*100/(p.done+p.open)):0;
   const k=(l,v,u,c)=>`<div class="kpi glass ${c||''}"><small>${l}</small><b>${v}${u?`<em>${u}</em>`:''}</b></div>`;
   return k('تب‌های در حال کار',fa(busy),'از '+fa(d.tabs.length))+k('ایجنت‌های فعال',fa(run))+k('قدم در ساعت گذشته',fa(steps))+k('پیشرفت مرحله',fa(pc)+'٪','','gold')}
 const tok=n=>n>=1e9?fa((n/1e9).toFixed(1))+' میلیارد':n>=1e6?fa((n/1e6).toFixed(1))+' میلیون':n>=1e3?fa(Math.round(n/1e3))+' هزار':fa(n);
@@ -373,7 +411,7 @@ function renderP(d){const id=(location.hash||'').slice(3);const p=d.all.find(x=>
   <h3 style="margin-top:28px">مستندات</h3>${p.docs.length?`<div class="docs">${p.docs.map(f=>`<button data-doc="${esc(f)}" data-id="${esc(p.id)}">${esc(f.replace('.md',''))}</button>`).join('')}</div>`:'<div class="empty glass">سندی پیدا نشد.</div>'}`;
   if(html!==lastP){el.innerHTML=html;lastP=html}
   document.getElementById('ttl').textContent=p.title}
-const PAGE_VER=4;
+const PAGE_VER=5;
 const REMOTE=!['127.0.0.1','localhost'].includes(location.hostname);
 const DATA='https://api.github.com/repos/LEON-Gold/labs-data/contents/api.json?ref=live';
 function askToken(msg){const g=document.getElementById('gate');g.classList.add('on');if(msg)document.getElementById('gmsg').textContent=msg}
@@ -394,7 +432,7 @@ async function load(){
     document.getElementById('kpis').innerHTML=kpis(d);
     document.getElementById('projects').innerHTML=d.projects.map(proj).join('');
     document.getElementById('tabs').innerHTML=d.tabs.length?d.tabs.map(t=>tab(t,d.now)).join(''):'<div class="empty glass">هیچ تبی باز نیست.</div>';
-    gallery(d);usageView(d.usage);limView(d.limits,d.now);
+    gallery(d);chats(d);usageView(d.usage);limView(d.limits,d.now);
     lastData=d;
     {const html=d.all.map(p=>pcard(p,d.now)).join('');if(html!==lastInfo){document.getElementById('plist').innerHTML=html;lastInfo=html}}
     if((location.hash||'').startsWith('#p/'))renderP(d);
