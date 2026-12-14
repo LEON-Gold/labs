@@ -225,6 +225,7 @@ summary:focus-visible,.ag:focus-visible{outline:2px solid var(--accent);outline-
  <section class="sec" id="s-overview">
   <div class="kpis" id="kpis" aria-label="خلاصه"></div>
   <div id="chats"></div>
+  <p class="hint" id="tokrow" hidden style="text-align:center"><button type="button" id="tokbtn" style="background:none;border:0;color:var(--accent);font:inherit;font-size:14px;min-height:44px;cursor:pointer">عوض کردن توکن گوشی</button></p>
   <div id="projects"></div>
  </section>
  <section class="sec" id="s-projects"><div class="plist" id="plist"></div></section>
@@ -411,7 +412,7 @@ function renderP(d){const id=(location.hash||'').slice(3);const p=d.all.find(x=>
   <h3 style="margin-top:28px">مستندات</h3>${p.docs.length?`<div class="docs">${p.docs.map(f=>`<button data-doc="${esc(f)}" data-id="${esc(p.id)}">${esc(f.replace('.md',''))}</button>`).join('')}</div>`:'<div class="empty glass">سندی پیدا نشد.</div>'}`;
   if(html!==lastP){el.innerHTML=html;lastP=html}
   document.getElementById('ttl').textContent=p.title}
-const PAGE_VER=6;
+const PAGE_VER=7;
 const REMOTE=!['127.0.0.1','localhost'].includes(location.hostname);
 const DATA='https://api.github.com/repos/LEON-Gold/labs-data/contents/api.json?ref=live';
 function askToken(msg){const g=document.getElementById('gate');g.classList.add('on');if(msg)document.getElementById('gmsg').textContent=msg}
@@ -422,6 +423,7 @@ async function getData(){
   const r=await fetch(DATA+'&t='+Date.now(),{cache:'no-store',headers:{Authorization:'Bearer '+tk,Accept:'application/vnd.github.raw'}});
   if(r.status===401||r.status===403||r.status===404){localStorage.removeItem('labsTok');askToken('این توکن کار نکرد؛ یکی دیگه بساز و اینجا بذار.');throw new Error('bad token')}
   const d=await r.json();if(d.pageVer>PAGE_VER&&!sessionStorage.getItem('rl'+d.pageVer)){sessionStorage.setItem('rl'+d.pageVer,1);location.reload()}return d}
+if(REMOTE){document.getElementById('tokrow').hidden=false;document.getElementById('tokbtn').addEventListener('click',()=>{localStorage.removeItem('labsTok');askToken('توکن تازه رو اینجا بذار (Contents: Read and write).')})}
 const open=new Set();
 async function load(){
   document.querySelectorAll('details[open]').forEach(d=>open.add(d.dataset.k));
