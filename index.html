@@ -184,11 +184,20 @@ summary:focus-visible,.ag:focus-visible{outline:2px solid var(--accent);outline-
 .spin .hm{animation:hmspin 1s linear infinite}@keyframes hmspin{to{transform:rotate(360deg)}}
 .ptr{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;width:52px;height:52px;margin-left:-26px;z-index:40;color:var(--accent);background:var(--card);border:1px solid var(--line);border-radius:50%;padding:5px;box-shadow:0 8px 24px rgba(0,0,0,.45);transform:translateY(-90px);opacity:0;pointer-events:none}
 .ptr.go{transition:transform .25s var(--ease),opacity .25s}
+.stages{display:flex;flex-direction:column;gap:12px}
+.stg{border-radius:var(--r-lg);padding:4px 16px}.stg>summary{display:flex;align-items:center;gap:10px;padding:12px 0;cursor:pointer;list-style:none;min-height:44px}
+.stg>summary::-webkit-details-marker{display:none}.stg>summary b{flex:1;font-size:16px}.stg>summary small{color:var(--mute);font-size:12px}
+.tl{list-style:none;margin:0 0 12px;padding:0;font-size:14px;line-height:1.9;color:var(--mute)}.tl li.ok{color:var(--text)}
+.reps{display:flex;flex-direction:column;gap:10px;padding-bottom:14px}
+.rc{padding:12px 14px;border-radius:var(--r-md);background:var(--card2);border:1px solid var(--line);border-inline-start:3px solid var(--accent)}
+.rc.boss{border-inline-start-color:var(--mute)}.rc .rh{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}.rc .rh b{font-size:14px;color:var(--accent)}.rc.boss .rh b{color:var(--mute)}
+.rc .rh small{color:var(--mute);font-size:12px;white-space:nowrap}.rc ul{margin:0;padding:0 18px 0 0;font-size:14px;line-height:1.85}.rc .wait{color:var(--mute);font-size:13px;margin:0}
+.rc details summary{font-size:12px;color:var(--mute);cursor:pointer;margin-top:6px}.rc pre{white-space:pre-wrap;font-size:12px;color:var(--mute);margin:6px 0 0;max-height:240px;overflow:auto}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:520px){.wrap{padding:calc(16px + env(safe-area-inset-top)) 12px 40px}.hero{padding:18px}.grid{grid-template-columns:1fr}.gauge{margin:0 auto}.kpi b{font-size:26px}}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="LABS">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-512.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="LABS">
 </head>
 <body>
 <nav class="nav" aria-label="بخش‌ها">
@@ -332,6 +341,20 @@ function pcard(p,now){const t=p.eng?p.eng.done+p.eng.open:0,pc=t?Math.round(p.en
   <div class="meta" style="margin-top:8px">${p.git?`<span class="chip">آخرین تغییر: ${ago(p.git.t,now)}</span><span class="chip">${fa(p.git.week)} ثبت این هفته</span>`:'<span class="chip">بدون تاریخچه‌ی کد</span>'}${p.active.length?`<span class="chip" style="color:var(--good)">${fa(p.active.length)} تب روی این پروژه</span>`:''}${p.pics.length?`<span class="chip">${fa(p.pics.length)} عکس</span>`:''}</div></a>`}
 function linkCards(links){return links.length?`<div class="links">${links.map(l=>`<a class="lnk glass" href="${esc(l.u)}" target="_blank" rel="noopener noreferrer"><span class="ic">${icon(l.u)}</span><span class="tx"><b>${esc(l.t)}</b><code>${esc(l.u.replace(/^https?:\/\//,''))}</code>${l.note?`<small>${esc(l.note)}</small>`:''}</span>${stat(l)}</a>`).join('')}</div>`:'<div class="empty glass">لینکی ثبت نشده.</div>'}
 let lastP='';
+function repCard(r,now){const L=(r.fa||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  const who=r.boss?'دستور LEON CODER به '+tabName(r.to):tabName(r.from)+' گزارش داد';
+  return `<div class="rc ${r.boss?'boss':''}"><div class="rh"><b>${esc(who)}</b><small>${ago(r.t,now)}</small></div>
+   ${L.length?`<ul>${L.map(x=>`<li>${esc(x.replace(/^[-•*]\s*/,'').replace(/\*\*/g,''))}</li>`).join('')}</ul>`:'<p class="wait">در حال ترجمه به فارسی…</p>'}
+   <details data-k="r${r.t}"><summary>متن اصلی</summary><pre dir="auto">${esc(r.en)}</pre></details></div>`}
+function stages(p,now){const e=p.eng,R=p.reports||[];if(!e&&!R.length)return'';
+  const T=Object.fromEntries((e?.tasks||[]).map(x=>[(x.s.match(/^([A-Z]-\d+[a-z]?)/)||[])[1],x]));
+  const G=(e?.groups||[]).map((g,i)=>({...g,i,reps:R.filter(r=>r.g===i)}));const rest=R.filter(r=>r.g<0);
+  const box=(title,tasks,reps,doneAll,open)=>{const dn=tasks.filter(x=>x.done).length;
+   return `<details class="stg glass" ${open?'open':''} data-k="stg${esc(title)}"><summary><b>${esc(title)}</b><span class="pill ${doneAll||tasks.length&&dn===tasks.length?'':'run'}">${doneAll||tasks.length&&dn===tasks.length?'✓ تمام شد':tasks.length?fa(dn)+' از '+fa(tasks.length):'—'}</span>${reps.length?`<small>${fa(reps.length)} گزارش</small>`:''}</summary>
+    ${tasks.length?`<ul class="tl">${tasks.map(x=>`<li class="${x.done?'ok':''}">${x.done?'✓':'○'} ${esc(x.fa||x.s.slice(0,90))}</li>`).join('')}</ul>`:''}
+    ${reps.length?`<div class="reps">${reps.map(r=>repCard(r,now)).join('')}</div>`:''}</details>`};
+  const cur=G.findIndex(g=>!g.done&&g.ids.some(id=>T[id]&&!T[id].done));
+  return `<h3 style="margin-top:28px">مراحل و گزارش‌های تب‌ها</h3><div class="stages">${G.map((g,i)=>box(g.title,g.ids.map(id=>T[id]).filter(Boolean),g.reps,g.done,i===cur||(cur<0&&i===G.length-1))).join('')}${rest.length?box('گزارش‌های دیگر',[],rest,false,!G.length):''}</div>`}
 function renderP(d){const id=(location.hash||'').slice(3);const p=d.all.find(x=>x.id===id);const el=document.getElementById('pview');
   if(!p){el.innerHTML='<a class="back" href="#projects">‹ همه‌ی پروژه‌ها</a><div class="empty glass">این پروژه پیدا نشد.</div>';return}
   const t=p.eng?p.eng.done+p.eng.open:0,pc=t?Math.round(p.eng.done*100/t):null;
@@ -343,13 +366,14 @@ function renderP(d){const id=(location.hash||'').slice(3);const p=d.all.find(x=>
    ${p.git?`<div class="commit">آخرین ثبت کد: <code>${esc(p.git.hash)}</code> · ${ago(p.git.t,d.now)} · <span dir="auto">${esc(p.git.msg)}</span></div>`:''}</article>
   <div class="kpis">${k('پیشرفت مرحله',pc!==null?fa(pc)+'٪':'—','', 'gold')}${k('ثبت کد این هفته',p.git?fa(p.git.week):'—',p.git?'از '+fa(p.git.total):'')}${k('تب‌های فعال روی پروژه',fa(p.active.filter(a=>a.status==='busy').length),'از '+fa(p.active.length))}${k('عکس‌ها (۳۰ روز)',fa(p.pics.length))}</div>
   ${p.eng?proj({title:p.phTitle,phases:p.eng.phases,state:p.eng.state,tasks:p.eng.tasks,done:p.eng.done,open:p.eng.open}):''}
+  ${stages(p,d.now)}
   <h3>لینک‌ها</h3>${linkCards(p.links)}
   <h3 style="margin-top:28px">تب‌هایی که روی این پروژه کار کردن</h3>${p.active.length?`<div class="mini">${p.active.map(a=>`<div class="mt glass"><div class="top"><b>${esc(tabName(a.name))}</b><span class="pill ${a.status==='busy'?'run':''}">${a.status==='busy'?'در حال کار':'بیکار'}</span></div>${a.summary?`<p>${esc(a.summary)}</p>`:''}</div>`).join('')}</div>`:'<div class="empty glass">الان تبی روی این پروژه کار نمی‌کنه.</div>'}
   <h3 style="margin-top:28px">عکس‌ها</h3>${p.pics.length?`<div class="gallery">${p.pics.map(x=>`<figure class="glass"><button data-src="${esc(src(x.p))}" data-cap="${esc(x.cap)}" aria-label="بزرگ کردن عکس: ${esc(x.cap||'عکس')}"><img loading="lazy" src="${esc(src(x.p))}" alt="${esc(x.cap)}"></button><figcaption><b>${esc(tabName(x.tab))}</b> · ${ago(x.t,d.now)}${x.cap?' · '+esc(x.cap):''}</figcaption></figure>`).join('')}</div>`:'<div class="empty glass">در ۳۰ روز گذشته عکسی برای این پروژه فرستاده نشده.</div>'}
   <h3 style="margin-top:28px">مستندات</h3>${p.docs.length?`<div class="docs">${p.docs.map(f=>`<button data-doc="${esc(f)}" data-id="${esc(p.id)}">${esc(f.replace('.md',''))}</button>`).join('')}</div>`:'<div class="empty glass">سندی پیدا نشد.</div>'}`;
   if(html!==lastP){el.innerHTML=html;lastP=html}
   document.getElementById('ttl').textContent=p.title}
-const PAGE_VER=3;
+const PAGE_VER=4;
 const REMOTE=!['127.0.0.1','localhost'].includes(location.hostname);
 const DATA='https://api.github.com/repos/LEON-Gold/labs-data/contents/api.json?ref=live';
 function askToken(msg){const g=document.getElementById('gate');g.classList.add('on');if(msg)document.getElementById('gmsg').textContent=msg}
