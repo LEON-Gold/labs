@@ -246,7 +246,7 @@ function gauge(pc){const L=219.9, off=L*(1-pc/100);
   return `<div class="gauge" role="img" aria-label="${fa(pc)} درصد کارهای این مرحله انجام شده"><svg viewBox="0 0 160 92" aria-hidden="true"><path class="tr" d="M10 82 A70 70 0 0 1 150 82"/><path class="fg" d="M10 82 A70 70 0 0 1 150 82" style="stroke-dasharray:${L};stroke-dashoffset:${off}"/></svg><b>${fa(pc)}٪</b><small>پیشرفت مرحله</small></div>`}
 function proj(p){
   const t=p.done+p.open,pc=t?Math.round(p.done*100/t):0;
-  const ci=p.tasks.findIndex(x=>!x.done),cur=p.tasks[ci],nxt=p.tasks[ci+1];
+  const ci=p.tasks.findIndex(x=>!x.done),cur=ci>=0?p.tasks[ci]:null,nxt=ci>=0?p.tasks[ci+1]:null;
   const phase=(p.state['Phase']||'').split(' ')[0],pi=p.phases.findIndex(x=>x[0]===phase);
   return `<article class="hero glass"><div class="eyebrow">پروژه</div><h2>${esc(p.title)}</h2>
    <div class="now">${gauge(pc)}
