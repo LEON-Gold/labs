@@ -280,10 +280,14 @@ function usageView(u){if(!u)return;const key=JSON.stringify(u);if(key===lastU)re
   document.getElementById('umodels').innerHTML=rows(u.models,x=>x.name||'نامشخص')}
 const IMGC=new Map();let reT=0;
 function src(p){if(!REMOTE)return'/img?p='+encodeURIComponent(p);
-  if(IMGC.has(p))return IMGC.get(p);IMGC.set(p,'');
-  fetch('https://api.github.com/repos/LEON-Gold/labs-data/contents/'+p+'?ref=live',{headers:{Authorization:'Bearer '+localStorage.getItem('labsTok'),Accept:'application/vnd.github.raw'}})
-   .then(r=>r.ok?r.blob():null).then(b=>{if(!b)return;IMGC.set(p,URL.createObjectURL(b));clearTimeout(reT);reT=setTimeout(()=>{lastPics='';lastP='';lastInfo='';load()},400)}).catch(()=>{});
-  return''}
+  if(IMGC.has(p))return IMGC.get(p)||BLANK;IMGC.set(p,'');
+  // GitHub answers with type application/vnd.github.raw; Safari won't draw that, so rebuild the blob with the real image type
+  const ty={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',heic:'image/heic'}[p.split('.').pop().toLowerCase()]||'image/png';
+  fetch('https://api.github.com/repos/LEON-Gold/labs-data/contents/'+p+'?ref=live',{cache:'force-cache',headers:{Authorization:'Bearer '+localStorage.getItem('labsTok'),Accept:'application/vnd.github.raw'}})
+   .then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>{IMGC.set(p,URL.createObjectURL(new Blob([b],{type:ty})));clearTimeout(reT);reT=setTimeout(()=>{lastPics='';lastP='';lastInfo='';load()},400)})
+   .catch(()=>{setTimeout(()=>IMGC.delete(p),20000)});
+  return BLANK}
+const BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 let lastPics='';
 function gallery(d){if(d.focus)document.getElementById('gh').textContent='عکس‌های پروژه‌ی باز: '+(d.projects.find(p=>p.name===d.focus)?.title||d.focus);const key=d.pics.map(p=>p.p+p.t).join('|');if(key===lastPics)return;lastPics=key;
   document.getElementById('gallery').innerHTML=d.pics.length?d.pics.map(p=>`<figure class="glass"><button data-src="${esc(src(p.p))}" data-cap="${esc(p.cap)}" aria-label="بزرگ کردن عکس: ${esc(p.cap||'عکس')}"><img loading="lazy" src="${esc(src(p.p))}" alt="${esc(p.cap)}"></button><figcaption><b>${esc(tabName(p.tab))}</b> · ${ago(p.t,d.now)}${p.cap?' · '+esc(p.cap):''}</figcaption></figure>`).join(''):'<div class="empty glass">هنوز عکسی برای این پروژه فرستاده نشده.</div>'}
@@ -345,6 +349,7 @@ function renderP(d){const id=(location.hash||'').slice(3);const p=d.all.find(x=>
   <h3 style="margin-top:28px">مستندات</h3>${p.docs.length?`<div class="docs">${p.docs.map(f=>`<button data-doc="${esc(f)}" data-id="${esc(p.id)}">${esc(f.replace('.md',''))}</button>`).join('')}</div>`:'<div class="empty glass">سندی پیدا نشد.</div>'}`;
   if(html!==lastP){el.innerHTML=html;lastP=html}
   document.getElementById('ttl').textContent=p.title}
+const PAGE_VER=3;
 const REMOTE=!['127.0.0.1','localhost'].includes(location.hostname);
 const DATA='https://api.github.com/repos/LEON-Gold/labs-data/contents/api.json?ref=live';
 function askToken(msg){const g=document.getElementById('gate');g.classList.add('on');if(msg)document.getElementById('gmsg').textContent=msg}
@@ -354,7 +359,7 @@ async function getData(){
   const tk=localStorage.getItem('labsTok');if(!tk){askToken();throw new Error('no token')}
   const r=await fetch(DATA+'&t='+Date.now(),{cache:'no-store',headers:{Authorization:'Bearer '+tk,Accept:'application/vnd.github.raw'}});
   if(r.status===401||r.status===403||r.status===404){localStorage.removeItem('labsTok');askToken('این توکن کار نکرد؛ یکی دیگه بساز و اینجا بذار.');throw new Error('bad token')}
-  return r.json()}
+  const d=await r.json();if(d.pageVer>PAGE_VER&&!sessionStorage.getItem('rl'+d.pageVer)){sessionStorage.setItem('rl'+d.pageVer,1);location.reload()}return d}
 const open=new Set();
 async function load(){
   document.querySelectorAll('details[open]').forEach(d=>open.add(d.dataset.k));
