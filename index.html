@@ -258,27 +258,29 @@ function ago(t,now){if(!t)return'—';const s=Math.max(0,(now-t)/1000|0);if(s<60
 function gauge(pc){const L=219.9, off=L*(1-pc/100);
   return `<div class="gauge" role="img" aria-label="${fa(pc)} درصد کارهای این مرحله انجام شده"><svg viewBox="0 0 160 92" aria-hidden="true"><path class="tr" d="M10 82 A70 70 0 0 1 150 82"/><path class="fg" d="M10 82 A70 70 0 0 1 150 82" style="stroke-dasharray:${L};stroke-dashoffset:${off}"/></svg><b>${fa(pc)}٪</b><small>پیشرفت مرحله</small></div>`}
 // messages to LEON CODER, one box per active project; the input is built once so typing survives refreshes
-const pend=[];
+const pend=(()=>{try{return JSON.parse(localStorage.getItem('labsPend')||'[]').filter(m=>Date.now()-m.t<20*60e3)}catch{return[]}})();
+const savePend=()=>{try{localStorage.setItem('labsPend',JSON.stringify(pend))}catch{}};
 function bubble(m,all,now){const me=m.from==='owner';const answered=m.ask&&all.some(x=>x.re===m.id&&x.from==='owner');
-  return `<div class="msg ${me?'me':'lc'}"><div class="mh"><b>${me?'تو':'LEON CODER'}</b><small>${m.pending?'در حال فرستادن…':ago(m.t,now)}${m.via==='phone'?' · از گوشی':''}</small></div><p dir="auto">${esc(m.text)}</p>
+  return `<div class="msg ${me?'me':'lc'}"><div class="mh"><b>${me?'تو':'LEON CODER'}</b><small>${m.pending?'در حال فرستادن…':m.sent?'فرستاده شد · در راه مک':ago(m.t,now)}${m.via==='phone'?' · از گوشی':''}</small></div><p dir="auto">${esc(m.text)}</p>
    ${m.ask&&!answered?`<div class="ap"><button data-ap="ok" data-re="${esc(m.id)}" data-pj="${esc(m.project)}">تایید</button><button data-ap="no" data-re="${esc(m.id)}" data-pj="${esc(m.project)}">رد</button></div>`:m.ask?'<div class="apd">جواب داده شد</div>':''}</div>`}
 function chats(d){const box=document.getElementById('chats');const act=d.all.filter(p=>p.status==='باز'||p.status==='فعال');
   const ids=act.map(p=>p.id).join(',');if(box.dataset.ids!==ids){box.dataset.ids=ids;
    box.innerHTML=act.map(p=>`<section class="chat glass" data-pj="${esc(p.id)}"><h3>پیام به LEON CODER · ${esc(p.title)}</h3><div class="thread"></div>
     <form class="cf" data-pj="${esc(p.id)}"><textarea rows="2" dir="auto" placeholder="پیامت درباره‌ی این پروژه…" aria-label="پیام درباره‌ی ${esc(p.title)}"></textarea><button>فرستادن</button></form></section>`).join('')}
-  const all=(d.chat||[]).concat(pend.filter(x=>!(d.chat||[]).some(y=>y.id===x.id)));
+  for(let i=pend.length-1;i>=0;i--)if((d.chat||[]).some(y=>y.id===pend[i].id)){pend.splice(i,1);savePend()}
+  const all=(d.chat||[]).concat(pend);
   for(const sec of box.querySelectorAll('.chat')){const pj=sec.dataset.pj;const th=sec.querySelector('.thread');
    const list=all.filter(m=>m.project===pj).slice(-12);
    const last=list.length?list[list.length-1]:null;const wait=last&&last.from==='owner';
    const html=(list.length?list.map(m=>bubble(m,all,d.now)).join(''):'<p class="hint" style="margin:0">هنوز پیامی نیست. هر چی بنویسی مستقیم به LEON CODER می‌رسه.</p>')+(wait?'<p class="hint wait2">منتظر جواب LEON CODER…</p>':'');
    if(th.dataset.h!==html){th.dataset.h=html;th.innerHTML=html;th.scrollTop=th.scrollHeight}}}
-async function sendMsg(project,text,re){const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);const m={id,t:Date.now(),from:'owner',project,text,re,pending:true};pend.push(m);if(lastData)chats(lastData);
+async function sendMsg(project,text,re){const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);const m={id,t:Date.now(),from:'owner',project,text,re,pending:true};pend.push(m);savePend();if(lastData)chats(lastData);
   try{let ok;
    if(!REMOTE)ok=(await fetch('/api/msg',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(m)})).ok;
    else{const b=new TextEncoder().encode(JSON.stringify({id,t:m.t,project,text,re}));let bin='';b.forEach(x=>bin+=String.fromCharCode(x));
     const r=await fetch('https://api.github.com/repos/LEON-Gold/labs-data/contents/inbox/'+id+'.json',{method:'PUT',headers:{Authorization:'Bearer '+localStorage.getItem('labsTok'),Accept:'application/vnd.github+json'},body:JSON.stringify({message:'msg',content:btoa(bin),branch:'main'})});
     ok=r.ok;if(r.status===403||r.status===404){alert('توکن گوشی فقط اجازه‌ی خواندن داره. در GitHub دسترسی Contents رو روی «Read and write» بذار، یا یک توکن تازه بساز و دوباره وارد شو.')}}
-   if(!ok)throw 0;m.pending=false;m.sent=true}catch{pend.splice(pend.indexOf(m),1);alert('پیام نرفت؛ دوباره امتحان کن.')}
+   if(!ok)throw 0;m.pending=false;m.sent=true;savePend()}catch{pend.splice(pend.indexOf(m),1);savePend();alert('پیام نرفت؛ دوباره امتحان کن.')}
   if(lastData)chats(lastData);setTimeout(load,800)}
 document.addEventListener('submit',e=>{const f=e.target.closest('.cf');if(!f)return;e.preventDefault();const ta=f.querySelector('textarea');const v=ta.value.trim();if(!v)return;ta.value='';sendMsg(f.dataset.pj,v)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&e.target.matches('.cf textarea')){e.preventDefault();e.target.form.requestSubmit()}});
@@ -412,7 +414,7 @@ function renderP(d){const id=(location.hash||'').slice(3);const p=d.all.find(x=>
   <h3 style="margin-top:28px">مستندات</h3>${p.docs.length?`<div class="docs">${p.docs.map(f=>`<button data-doc="${esc(f)}" data-id="${esc(p.id)}">${esc(f.replace('.md',''))}</button>`).join('')}</div>`:'<div class="empty glass">سندی پیدا نشد.</div>'}`;
   if(html!==lastP){el.innerHTML=html;lastP=html}
   document.getElementById('ttl').textContent=p.title}
-const PAGE_VER=7;
+const PAGE_VER=8;
 const REMOTE=!['127.0.0.1','localhost'].includes(location.hostname);
 const DATA='https://api.github.com/repos/LEON-Gold/labs-data/contents/api.json?ref=live';
 function askToken(msg){const g=document.getElementById('gate');g.classList.add('on');if(msg)document.getElementById('gmsg').textContent=msg}
