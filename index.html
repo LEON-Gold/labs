@@ -288,7 +288,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-ap]'
 function proj(p){
   const t=p.done+p.open,pc=t?Math.round(p.done*100/t):0;
   const ci=p.tasks.findIndex(x=>!x.done),cur=ci>=0?p.tasks[ci]:null,nxt=ci>=0?p.tasks[ci+1]:null;
-  const phase=(p.state['Phase']||'').split(' ')[0],pi=p.phases.findIndex(x=>x[0]===phase);
+  const phase=p.cur||(p.state['Phase']||'').split(' ')[0],pi=p.phases.findIndex(x=>x[0]===phase);
   return `<article class="hero glass"><div class="eyebrow">پروژه</div><h2>${esc(p.title)}</h2>
    <div class="now">${gauge(pc)}
     <div class="cur"><div class="k">الان روی</div><div class="v">${cur?esc(cur.fa||cur.s):'همه‌ی کارهای این مرحله تمام شد'}</div>
@@ -406,7 +406,7 @@ function renderP(d){const id=(location.hash||'').slice(3);const p=d.all.find(x=>
    ${i?`<dl class="facts" style="margin-top:16px"><div><dt>کارفرما</dt><dd>${esc(i.client)}</dd></div><div><dt>کاربرها</dt><dd>${esc(i.users)}</dd></div><div><dt>محل اجرا</dt><dd>${esc(i.hosting)}</dd></div><div><dt>فناوری</dt><dd>${esc(i.stack)}</dd></div></dl>`:''}
    ${p.git?`<div class="commit">آخرین ثبت کد: <code>${esc(p.git.hash)}</code> · ${ago(p.git.t,d.now)} · <span dir="auto">${esc(p.git.msg)}</span></div>`:''}</article>
   <div class="kpis">${k('پیشرفت مرحله',pc!==null?fa(pc)+'٪':'—','', 'gold')}${k('ثبت کد این هفته',p.git?fa(p.git.week):'—',p.git?'از '+fa(p.git.total):'')}${k('تب‌های فعال روی پروژه',fa(p.active.filter(a=>a.status==='busy').length),'از '+fa(p.active.length))}${k('عکس‌ها (۳۰ روز)',fa(p.pics.length))}</div>
-  ${p.eng?proj({title:p.phTitle,phases:p.eng.phases,state:p.eng.state,tasks:p.eng.tasks,done:p.eng.done,open:p.eng.open}):''}
+  ${p.eng?proj({title:p.phTitle,cur:p.eng.cur,phases:p.eng.phases,state:p.eng.state,tasks:p.eng.tasks,done:p.eng.done,open:p.eng.open}):''}
   ${stages(p,d.now)}
   <h3>لینک‌ها</h3>${linkCards(p.links)}
   <h3 style="margin-top:28px">تب‌هایی که روی این پروژه کار کردن</h3>${p.active.length?`<div class="mini">${p.active.map(a=>`<div class="mt glass"><div class="top"><b>${esc(tabName(a.name))}</b><span class="pill ${a.status==='busy'?'run':''}">${a.status==='busy'?'در حال کار':'بیکار'}</span></div>${a.summary?`<p>${esc(a.summary)}</p>`:''}</div>`).join('')}</div>`:'<div class="empty glass">الان تبی روی این پروژه کار نمی‌کنه.</div>'}
@@ -414,7 +414,7 @@ function renderP(d){const id=(location.hash||'').slice(3);const p=d.all.find(x=>
   <h3 style="margin-top:28px">مستندات</h3>${p.docs.length?`<div class="docs">${p.docs.map(f=>`<button data-doc="${esc(f)}" data-id="${esc(p.id)}">${esc(f.replace('.md',''))}</button>`).join('')}</div>`:'<div class="empty glass">سندی پیدا نشد.</div>'}`;
   if(html!==lastP){el.innerHTML=html;lastP=html}
   document.getElementById('ttl').textContent=p.title}
-const PAGE_VER=8;
+const PAGE_VER=9;
 const REMOTE=!['127.0.0.1','localhost'].includes(location.hostname);
 const DATA='https://api.github.com/repos/LEON-Gold/labs-data/contents/api.json?ref=live';
 function askToken(msg){const g=document.getElementById('gate');g.classList.add('on');if(msg)document.getElementById('gmsg').textContent=msg}
